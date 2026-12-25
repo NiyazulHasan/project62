@@ -1,0 +1,722 @@
+Project Structure 
+-----------------
+backend 
+|
+|---src/main/java
+	|
+	|---com.rt.www
+	|	
+	|---com.rt.www.entity
+		|
+		|---User.java
+		|---Employee.java
+		|---Department.java
+
+	|---com.rt.www.repo	
+		|		
+		|---UserRepository.java
+		|---EmployeeRepository.java
+		|---DepartmentRepository.java 
+	
+	|---com.rt.www.service
+		|
+		|---AuthService.java
+		|---EmployeeService.java
+
+	|---com.rt.www.controller
+		|		
+		|---AuthController.java
+		|---EmployeeController.java
+
+	|----com.rt.www.exception 
+		|
+		|---ResourceNotFoundException.java
+	
+|---src/main/resources
+	|
+	|---application.properties 
+
+|---src/test/java
+|
+|---pom.xml 
+
+
+step34:
+------
+	Create a "Employee.java" file inside "com.rt.www.entity" package.
+
+Employee.java
+-------------
+package com.rt.www.entity;
+
+import java.util.Date;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name="employees")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Employee 
+{
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+	
+	@Column
+	private String name;
+	
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern="dd-MM-yyyy")
+	private Date doj;
+	
+	@OneToOne(cascade = CascadeType.ALL)
+	@JoinColumn(name = "dept_fk")
+	private Department dept;
+}
+
+
+step35:
+------
+	Create a "Department.java" file inside "com.rt.www.entity" package.
+
+Department.java
+---------------
+package com.rt.www.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class Department 
+{
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private Long id;
+	
+	@Column
+	private String deptName;
+	
+	@Column
+	private String designation;
+}
+
+step36:
+-------
+	Create a EmployeeRepository.java file inside "com.rt.www.repo" package.
+
+EmployeeRepository.java
+-----------------------
+package com.rt.www.repo;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.rt.www.entity.Employee;
+
+@Repository
+public interface EmployeeRepository extends JpaRepository<Employee, Long>
+{
+}
+
+
+step37:
+------
+	Create a DepartmentRepository.java file inside "com.rt.www.repo" package.
+
+DepartmentRepository.java
+------------------------
+package com.rt.www.repo;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.rt.www.entity.Department;
+
+@Repository
+public interface DepartmentRepository  extends JpaRepository<Department, Long>
+{
+}
+
+step38:
+-------
+	Create a ResourceNotFoundException.java file inside "com.rt.www.exception" pkg.
+
+ResourceNotFoundException.java
+------------------------------
+package com.ihub.www.exception;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(value = HttpStatus.BAD_REQUEST)
+public class ResourceNotFoundException extends RuntimeException
+{
+	public ResourceNotFoundException(String msg)
+	{
+		super(msg);
+	}
+}
+
+
+
+
+
+
+step39:
+-------
+	Create a EmployeeServive.java file inside "com.rt.www.service" package.
+
+EmployeeService.java
+--------------------
+package com.rt.www.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.rt.www.entity.Employee;
+import com.rt.www.repo.EmployeeRepository;
+
+@Service
+public class EmployeeService 
+{
+	@Autowired
+	private EmployeeRepository employeeRepository;
+	
+	public Employee addEmployee(Employee employee)
+	{
+		return employeeRepository.save(employee);
+	}
+}
+
+
+step40:
+-------
+	Create a EmployeeController.java file inside "com.rt.www.controller" package.
+
+EmployeeController.java
+--------------------
+package com.rt.www.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.rt.www.entity.Employee;
+import com.rt.www.service.EmployeeService;
+
+@CrossOrigin(origins = "http://localhost:5173")
+@RestController
+@RequestMapping("/api/v1")
+public class EmployeeController 
+{
+	@Autowired
+	private EmployeeService employeeService;
+	
+	@PostMapping("/employee")
+	public Employee addEmployee(@RequestBody Employee employee)
+	{
+		return employeeService.addEmployee(employee);
+	}
+	
+}
+
+step41:
+------
+	Test the application by using below request url.
+	ex:
+		HTTP Method	URL
+		--------	----
+		POST		http://localhost:9191/api/v1/employee
+				Body
+					Raw (JSON)
+				{
+   					"name": "Alan",
+   					"doj": "15-07-2026",
+   					"dept": {
+       							"deptName" : "IT",
+       							"designation": "Developer"
+   						}
+				}		
+	
+step42:
+-------
+	Create a EmployeeService.jsx file inside "src/services" folder.
+
+EmployeeService.jsx
+-------------------
+import axios from 'axios';
+const EMPLOYEE_API = "http://localhost:9191/api/v1/employee";
+class EmployeeService
+{
+     addEmployee(employee)
+     {
+        return axios.post(EMPLOYEE_API,employee);
+     }   
+}
+export default new EmployeeService();
+
+step43:
+-------
+	Create a CreateEmployee.jsx file inside "components" folder.
+
+CreateEmployee.jsx
+------------------
+function CreateEmployee()
+{
+    return(
+        <h1> Create Employee Component </h1>
+    )
+}
+export default CreateEmployee;
+
+step44:
+-------
+	Configure CreateEmployee component inside routing file i.e App.jsx.
+
+App.jsx
+--------
+import {BrowserRouter,Routes,Route, Navigate} from 'react-router-dom';
+import Header from './components/Header.jsx';
+import Login  from './components/Login.jsx';
+import Footer from './components/Footer.jsx';
+import EmployeeList from './components/EmployeeList.jsx';
+import CreateEmployee from './components/CreateEmployee.jsx';
+
+function PrivateRouter({children})
+{
+    return localStorage.getItem("logged") ? children : <Navigate to="/login"></Navigate>
+}
+
+function App()
+{
+    return(
+      <div className='bg-color'>
+         <BrowserRouter>
+            <Header/>
+            <Routes>
+                <Route path='/login' element={<Login/>}></Route>
+
+                /* protected pages */
+                <Route exact path='/' element={<PrivateRouter><EmployeeList/></PrivateRouter>}></Route>
+                <Route path='/add-emp' element={<PrivateRouter><CreateEmployee/></PrivateRouter>]}
+            </Routes>
+            <Footer/>
+         </BrowserRouter> 
+      </div>
+    )
+}
+export default App;
+
+step45:
+------
+	Create a Add button inside EmployeeList.jsx file.
+
+EmployeeList.jsx
+----------------
+import {useTypewriter, Cursor} from 'react-simple-typewriter';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+function EmployeeList()
+{
+    const [employee,setEmployee]= useState([]);
+
+    const [value] = useTypewriter({
+        words : ["Details", "List", "Info"],
+        loop : true,
+        typeSpeed : 120,
+        deleteSpeed : 80
+    })
+    return(
+        <div className="container mt-5 p-5">
+            <h4 className="text-center"> Employee {value}<Cursor/> </h4>
+            <div className='row mt-5'>
+    <Link to="/add-emp" className='btn btn-dark' style={{width:"237px"}}> Add Employee </Link>
+                <table className='table table-bordered table-striped'>
+                    <thead>
+                        <tr>
+                        <th>Id</th>
+                        <th>Name</th>
+                        <th>DOJ</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            employee.map(employee=>{
+                                return <tr key={employee.id}>
+                                            <td>{employee.id}</td>
+                                            <td>{employee.name}</td>
+                                            <td>{employee.doj}</td>
+                                            <td>{employee.dept.deptName}</td>
+                                            <td>{employee.dept.designation}</td>
+                                            <td></td>
+                                        </tr>
+                            })
+                        }
+                    </tbody>
+                </table>    
+            </div>
+        </div>
+    )
+}
+export default EmployeeList;
+
+
+
+step46:
+-------
+	Create a form inside CreateEmployee.jsx file to insert the data.
+
+CreateEmployee.jsx
+--------------------------
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import EmployeeService from "../services/EmployeeService";
+function CreateEmployee() 
+{
+
+    const navigate = useNavigate();
+
+    const [employees,setEmployees]=useState({
+        name:"",
+        doj:"",
+        dept:{
+            deptName:"",
+            designation:""
+        }
+    })
+
+    const [errors,setErrors]=useState({
+        name:"",
+        doj:"",
+        deptName:"",
+        designation:""
+    })
+
+    const handleChange=(e)=>{
+        e.preventDefault();
+        const {name,value}=e.target;
+        if(name=="name" || name=="doj")
+        {
+               setEmployees({...employees,[name]:value}); 
+        }
+        else
+        {
+            setEmployees({...employees,dept:{...employees.dept,[name]:value}});
+        }
+
+        setErrors({...errors,[name]:""});
+    }
+
+    const handleCancel=(e)=>{
+        e.preventDefault();
+        navigate("/");
+    }
+
+     const dateFormat=(date)=>{
+        const d = new Date(date);
+        const day = String(d.getDate()).padStart(2,"0");
+        const month = String(d.getMonth()+1).padStart(2,"0");
+        const year = d.getFullYear();
+        return `${day}-${month}-${year}`;
+    }
+
+
+    const handleSubmit=(e)=>{
+        e.preventDefault();
+        if(validate())
+        {
+            const formattedDate = dateFormat(employees.doj);
+            const employeeData=
+            {
+                ...employees,doj:formattedDate
+            } 
+
+            EmployeeService.addEmployee(employeeData).then(res=>{
+                navigate("/");
+            })
+
+        }
+    }
+
+    const validate=(e)=>{
+        const formErrors = {};
+        let isValid=true;
+
+        if(!employees.name)
+        {
+            formErrors.name="Name is mandatory";
+            isValid=false;
+        }
+        if(!employees.doj)
+        {
+            formErrors.doj="Date is mandatory";
+            isValid=false;
+        }
+        if(!employees.dept.deptName)
+        {
+            formErrors.deptName="Department name is mandatory";
+            isValid=false;
+        }
+        if(!employees.dept.designation)
+        {
+            formErrors.designation="Designation is mandatory";
+            isValid=false;
+        }
+        setErrors(formErrors);
+        return isValid;
+    }
+
+
+  return (
+    <div className="mt-5">
+        <div className="container pt-3">
+        <div className="card w-50 offset-3 p-3">
+               <h5 className="text-center py-3"> Add Employees </h5>
+               <form>
+                    <label>Name:</label>
+                    <input type="text" id="name" name="name" className="form-control"
+                    value={employees.name}
+                    onChange={handleChange}/>
+                    {errors.name && <small className="text-danger"> {errors.name}</small>}
+                    <br/>
+
+                    <label>DOJ:</label>
+                    <input type="date" id="doj" name="doj" className="form-control"
+                    value={employees.doj}
+                    onChange={handleChange}/>
+                    {errors.doj && <small className="text-danger"> {errors.doj}</small>}
+                    <br/>
+
+                    <label>Department:</label>
+                    <input type="text" id="deptName" name="deptName" className="form-control"
+                    value={employees.dept.deptName}
+                    onChange={handleChange}/>
+                    {errors.deptName && <small className="text-danger"> {errors.deptName}</small>}
+                    <br/>
+
+                    <label>Designation:</label>
+                    <input type="text" id="designation" name="designation" className="form-control"
+                    value={employees.dept.designation}
+                    onChange={handleChange}/>
+                    {errors.designation && <small className="text-danger"> {errors.designation}</small>}
+                    <br/>
+
+                    <button className="btn btn-danger mt-3" onClick={handleCancel}> cancel </button>
+                    <button className="btn btn-success mt-3 float-end" onClick={handleSubmit}> submit </button>
+               </form>
+        </div>
+        </div>
+    </div>
+  )
+}
+
+export default CreateEmployee
+
+
+
+step47:
+------
+	Create a GET Mapping logic inside "EmployeeService.java" file.
+
+EmployeeService.java
+-------------------
+package com.rt.www.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.rt.www.model.Employee;
+import com.rt.www.repo.EmployeeRepository;
+
+@Service
+public class EmployeeService 
+{
+	@Autowired 
+	EmployeeRepository employeeRepository;
+	
+	public Employee addEmployee(Employee employee)
+	{
+		return employeeRepository.save(employee);
+	}
+	
+	public List<Employee> getAllEmployees()
+	{
+		return employeeRepository.findAll();
+	}
+}
+
+
+step48:
+------
+	Create a GET Mapping logic inside "EmployeeController.java" file.
+
+EmployeeController.java
+-----------------------
+package com.rt.www.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.rt.www.model.Employee;
+import com.rt.www.service.EmployeeService;
+
+@CrossOrigin(origins = "http://localhost:5173")
+@RestController
+@RequestMapping("/api/v1")
+public class EmployeeController
+{
+	@Autowired
+	EmployeeService employeeService;
+	
+	@PostMapping("/employee")
+	public Employee addEmployee(@RequestBody Employee employee)
+	{
+		return employeeService.addEmployee(employee);
+	}
+	
+	@GetMapping("/employee")
+	public List<Employee> getAllEmployees()
+	{
+		return employeeService.getAllEmployees();
+	}
+}
+
+step49:
+------
+	Check GET Mapping request in POSTMAN tool.
+	ex:
+		Method 		URL
+		------		----
+		GET		http://localhost:9191/api/v1/employee
+
+
+step51:
+------
+	Add getAllEmployees() method inside EmployeeService.jsx file.
+
+EmployeeService.jsx
+-------------------
+import axios from 'axios';
+const EMPLOYEE_API = "http://localhost:9191/api/v1/employee";
+
+class EmployeeService
+{
+       addEmployee(employee)
+       {
+            return axios.post(EMPLOYEE_API,employee);
+       } 
+       getAllEmployees()
+       {
+            return axios.get(EMPLOYEE_API);
+       }
+}
+export default new EmployeeService();
+
+
+
+step52:
+-------
+	Call addAllEmployees() method inside EmployeeList.jsx component.
+
+EmployeeList.jsx 
+----------------
+import {useTypewriter, Cursor} from 'react-simple-typewriter';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import EmployeeService from '../services/EmployeeService';
+function EmployeeList()
+{
+    const [employee,setEmployee]= useState([]);
+
+    const [value] = useTypewriter({
+        words : ["Details", "List", "Info"],
+        loop : true,
+        typeSpeed : 120,
+        deleteSpeed : 80
+    })
+
+    useEffect(()=>{
+    EmployeeService.getAllEmployees().then(res =>{
+        setEmployee(res.data);
+    })
+  },[]);
+
+
+    return(
+        <div className="container mt-5 p-5">
+            <h4 className="text-center"> Employee {value}<Cursor/> </h4>
+            <div className='row mt-5'>
+    <Link to="/add-emp" className='btn btn-dark' style={{width:"237px"}}> Add Employee </Link>
+                <table className='table table-bordered table-striped'>
+                    <thead>
+                        <tr>
+                        <th>Id</th>
+                        <th>Name</th>
+                        <th>DOJ</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            employee.map(employee=>{
+                                return <tr key={employee.id}>
+                                            <td>{employee.id}</td>
+                                            <td>{employee.name}</td>
+                                            <td>{employee.doj}</td>
+                                            <td>{employee.dept.deptName}</td>
+                                            <td>{employee.dept.designation}</td>
+                                            <td></td>
+                                        </tr>
+                            })
+                        }
+                    </tbody>
+                </table>    
+            </div>
+        </div>
+    )
+}
+export default EmployeeList;
+
+

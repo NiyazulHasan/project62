@@ -1,0 +1,572 @@
+
+step5:
+------
+	Configure server port, application name , database properties inside 
+  	application.properties file.
+
+application.properties 
+----------------------
+spring.application.name=backend
+
+server.port=9191
+
+spring.datasource.driver-class-name= com.mysql.cj.jdbc.Driver
+spring.datasource.url= jdbc:mysql://localhost:3306/employee_management_system
+spring.datasource.username= root
+spring.datasource.password= root
+
+spring.jpa.hibernate.ddl-auto= update
+spring.jpa.database-platform= org.hibernate.dialect.MySQLDialect
+spring.jpa.show-sql= true
+
+
+step6:
+-----
+	Create a "AuthService.java" file inside "com.rt.www.service" package.
+
+AuthService.java
+----------------
+package com.rt.www.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.rt.www.entity.User;
+import com.rt.www.repo.UserRepository;
+
+@Service
+public class AuthService 
+{
+	@Autowired
+	private UserRepository userRepository;
+	
+	public boolean login(String username, String password)
+	{
+		User user = userRepository.findByUsername(username);
+		if(user==null) return false;
+		
+		return user.getPassword().equals(password);
+	}
+	
+}
+
+step7:
+------
+	Create a "AuthController.java" file inside "com.rt.www.controller" package.
+
+AuthController.java
+-------------------
+package com.rt.www.controller;
+
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.rt.www.BackendApplication;
+import com.rt.www.service.AuthService;
+
+@CrossOrigin(origins = "http://localhost:5173")
+@RestController
+@RequestMapping("/auth/api")
+public class AuthController 
+{
+	@Autowired
+	private AuthService authService;
+	
+	@PostMapping("/login")
+	public boolean login(@RequestBody Map<String,String> data)
+	{
+		return authService.login(data.get("username"),data.get("password"));
+	}
+}
+
+step8:
+-----	
+	Run spring boot project.
+
+step9:
+------
+	Insert a record into users table from mysql workbench.
+	ex:
+		insert into users(username,password) values ('raja','rani');
+
+step10:
+------
+	Test the application by using below request url.
+	ex:
+		HTTP Method	URL
+		----------	---------
+		POST		http://localhost:9191/auth/api/login 
+				Body 
+					RAW(JSON)
+				{	
+					"username" : "raja",
+					"password" : "rani"
+				}
+
+
+
+
+
+
+Project Structure 
+=================
+frontend 
+|
+|-----node_modules
+|
+|-----public
+|
+|-----src
+	|
+	|---main.jsx
+	|---index.css
+	|---App.jsx
+	|---App.css
+	|---App.test.jsx
+	|---components
+		|
+		|---Header.jsx
+		|---Footer.jsx
+		|---Login.jsx
+		|---EmployeeList.jsx
+		
+|-----package.json 
+|-----index.html 
+
+step11:
+------
+	Create a react project i.e frontend.
+	ex:
+		npm create vite@latest 
+
+step12:
+------
+	Test the application.
+	ex:
+		http://localhost:5173
+
+step13:
+------
+	Goto index.css file and remove the completely.
+
+step14:
+------
+	Open a new terminal and switch to the project.
+	ex:
+		cd  frontend
+step15:
+------
+	Install below dependencies in our project.
+	ex:
+		npm install bootstrap
+		npm install axios 
+		npm install react-router-dom 
+
+step16:
+------
+	Import bootstrap inside main.jsx file.
+
+main.jsx
+---------
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
+import '../node_modules/bootstrap/dist/css/bootstrap.css';
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+
+step17:
+------
+	Create a "components" folder inside "src" folder.
+
+step18:
+-------
+	Create a Header.jsx file inside "src/components" folder.
+	
+Header.jsx
+-----------
+import {useNavigate} from 'react-router-dom';
+
+function Header()
+{
+    const navigate = useNavigate();
+
+    const handleLogout = (e)=>{
+        e.preventDefault();
+        localStorage.removeItem("logged");
+        navigate("/login");
+    }
+    return (
+        <nav className="navbar navbar-expland-lg navbar-light bg-light fixed-top">
+            <div className="container">
+                  <a href="" className="navbar-brand fw-bold"> BridgeSoft </a>  
+                  {
+                        localStorage.getItem("logged") &&
+            <button className="btn btn-primary" onClick={handleLogout}> Logout </button>
+                  }
+            </div>    
+        </nav>
+    )
+}
+export default Header;
+
+
+step19:
+-------
+	Create a Footer.jsx file inside "src/components" folder.
+
+Footer.jsx
+----------
+import '../App.css';
+function Footer()
+{
+    return(
+        <footer className="footer">
+            <small> &copy; All Right Reserved - 2026 </small>
+        </footer>
+    )
+}
+export default Footer;
+
+
+step20:
+------
+	Goto App.css file and write below code for footer.
+
+App.css
+-------
+.footer
+{
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 30px;
+  background-color: #ecf0f1;
+  text-align: center;
+  font-weight: bold;
+  line-height: 30px;
+}
+
+
+step21:
+-------
+	Create a Login.jsx file inside "src/components" folder.
+
+Login.jsx
+---------
+function Login()
+{
+    return(
+        <div className="container mt-5">
+            <h1> Login Component </h1>
+        </div>
+    )
+}
+export default Login;
+
+
+step22:
+-------
+	Call Header, Login and Footer component in routing file i.e App.jsx.
+
+App.jsx
+-------
+import {BrowserRouter,Routes,Route} from 'react-router-dom';
+import Header from './components/Header.jsx';
+import Login  from './components/Login.jsx';
+import Footer from './components/Footer.jsx';
+
+function App()
+{
+    return(
+      <div>
+         <BrowserRouter>
+            <Header/>
+            <Routes>
+                <Route path='/login' element={<Login/>}></Route>
+            </Routes>
+            <Footer/>
+         </BrowserRouter> 
+      </div>
+    )
+}
+export default App;
+
+step23:
+-------
+	Test the application by using below request url.
+	ex:
+		http://localhost:5173/login 
+
+step24:
+-------
+	Create a EmployeeList.jsx file inside "src/components" folder.
+
+EmployeeList.jsx
+----------------
+function EmployeeList()
+{
+    return(
+        <div className="container mt-5">
+            <h1> Employee List Component </h1>
+        </div>
+    )
+}
+export default EmployeeList;
+
+step25:
+-------
+	Add EmployeeListComponent to private router inside App.jsx file.
+
+App.jsx
+-------
+import {BrowserRouter,Routes,Route, Navigate} from 'react-router-dom';
+import Header from './components/Header.jsx';
+import Login  from './components/Login.jsx';
+import Footer from './components/Footer.jsx';
+import EmployeeList from './components/EmployeeList.jsx';
+
+function PrivateRouter({children})
+{
+    return localStorage.getItem("logged") ? children : <Navigate to="/login"></Navigate>
+}
+
+function App()
+{
+    return(
+      <div>
+         <BrowserRouter>
+            <Header/>
+            <Routes>
+                <Route path='/login' element={<Login/>}></Route>
+
+                /* protected pages */
+                <Route exact path='/' element={<PrivateRouter><EmployeeList/></PrivateRouter>}></Route>
+            </Routes>
+            <Footer/>
+         </BrowserRouter> 
+      </div>
+    )
+}
+export default App;
+
+step26:
+-------
+	Set the background to App.jsx file.
+
+App.jsx
+-------
+import {BrowserRouter,Routes,Route, Navigate} from 'react-router-dom';
+import Header from './components/Header.jsx';
+import Login  from './components/Login.jsx';
+import Footer from './components/Footer.jsx';
+import EmployeeList from './components/EmployeeList.jsx';
+
+function PrivateRouter({children})
+{
+    return localStorage.getItem("logged") ? children : <Navigate to="/login"></Navigate>
+}
+
+function App()
+{
+    return(
+      <div className='bg-color'>
+         <BrowserRouter>
+            <Header/>
+            <Routes>
+                <Route path='/login' element={<Login/>}></Route>
+
+                /* protected pages */
+                <Route exact path='/' element={<PrivateRouter><EmployeeList/></PrivateRouter>}></Route>
+            </Routes>
+            <Footer/>
+         </BrowserRouter> 
+      </div>
+    )
+}
+export default App;
+
+step27:
+-------
+	Add the code inside App.css file.
+
+App.css
+------
+.footer
+{
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 30px;
+  background-color: #ecf0f1;
+  text-align: center;
+  font-weight: bold;
+  line-height: 30px;
+}
+.bg-color
+{
+   height: 100vh;
+   background:  linear-gradient(cyan,blue);
+}
+
+step28:
+-------
+	Create a "services" folder inside "src" folder.
+
+step29:
+-------
+	Create a "AuthService.jsx" file inside "src/services" folder.
+
+AuthService.jsx
+---------------
+import axios from 'axios';
+const AUTH_API = "http://localhost:9191/auth/api/login";
+
+class AuthService
+{
+    login(user)
+    {
+        return axios.post(AUTH_API,user);
+    }    
+}
+export default new AuthService();
+
+
+
+step30:
+------
+	Goto Login.jsx file and write below code.
+
+Login.jsx
+---------
+import { useState } from "react";
+import AuthService from "../services/AuthService";
+import { useNavigate } from "react-router-dom";
+
+function Login()
+{
+    const [user,setUser] = useState({username:"",password:""})
+    const [error,setError] = useState("");
+    const navigate = useNavigate();
+
+    const handleLogin = (e)=>{
+        e.preventDefault();
+
+        AuthService.login(user).then(res=>{
+            if(res.data == true)
+            {
+                localStorage.setItem("logged", true);
+                navigate("/");
+            }
+            else
+            {
+                setError("Invalid Username and Password");
+            }
+        })
+
+    }
+
+    return(
+        <div className="container mt-5 p-5">
+            <div className="card mt-4 p-5 w-50 offset-3">
+
+                <h3 className="text-center"> Login </h3>
+
+                <label className="my-2"> UserName:</label>
+                <input type="text" name="username" className="form-control" autoComplete="off"
+                value={user.username}
+                onChange={(e)=> setUser({...user, username: e.target.value})}/>
+
+                <label className="my-2"> Password:</label>
+                <input type="password" name="password" className="form-control" autoComplete="off"
+                value={user.password}
+                onChange={(e)=> setUser({...user, password: e.target.value})}/>
+
+                {error  && <small className="text-center text-danger">{error}</small>}
+
+                <button className="btn btn-primary w-100 mt-4" onClick={handleLogin}> login </button>    
+            </div>
+        </div>
+    )
+}
+export default Login;
+
+
+step31:
+------
+	Open a new terminal and switch to the project.
+	ex:
+		cd frontend
+
+step32:
+-------
+	Install react-simple-typewriter package.
+	ex:
+		npm install react-simple-typewriter
+	
+step33:
+-------
+	Write typewriter effect code inside EmployeeList.jsx file.
+
+EmployeeList.jsx
+-----------------
+import {useTypewriter, Cursor} from 'react-simple-typewriter';
+import { useState } from 'react';
+function EmployeeList()
+{
+    const [employee,setEmployee]= useState([]);
+
+    const [value] = useTypewriter({
+        words : ["Details", "List", "Info"],
+        loop : true,
+        typeSpeed : 120,
+        deleteSpeed : 80
+    })
+    return(
+        <div className="container mt-5 p-5">
+            <h4 className="text-center"> Employee {value}<Cursor/> </h4>
+            <div className='row mt-5'>
+                <table className='table table-bordered table-striped'>
+                    <thead>
+                        <tr>
+                        <th>Id</th>
+                        <th>Name</th>
+                        <th>DOJ</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            employee.map(employee=>{
+                                return <tr key={employee.id}>
+                                            <td>{employee.id}</td>
+                                            <td>{employee.name}</td>
+                                            <td>{employee.doj}</td>
+                                            <td>{employee.dept.deptName}</td>
+                                            <td>{employee.dept.designation}</td>
+                                            <td></td>
+                                        </tr>
+                            })
+                        }
+                    </tbody>
+                </table>    
+            </div>
+        </div>
+    )
+}
+export default EmployeeList;
+
+
